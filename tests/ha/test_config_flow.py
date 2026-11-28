@@ -114,6 +114,18 @@ async def test_cannot_connect(hass, patch_session):
     assert result["errors"] == {"base": "cannot_connect"}
 
 
+async def test_app_outdated(hass, patch_session):
+    patch_session.session.route(
+        "POST", "/api/sconnectapp/login/token",
+        lambda call: (401, {"errors": [{"code": 400007, "field": "app_version",
+                                        "message": "A new version of the app is available.",
+                                        "title": "Update Available"}], "result": {}}),
+    )
+    result = await _start(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+    assert result["errors"] == {"base": "app_outdated"}
+
+
 def _options_input(scan=15, extended=360) -> dict:
     return {
         CONF_SCAN_INTERVAL_MINUTES: scan,

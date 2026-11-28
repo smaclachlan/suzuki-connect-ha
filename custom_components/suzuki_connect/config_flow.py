@@ -26,6 +26,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .pysuzukiconnect import (
     SuzukiConnectClient,
     SuzukiAnotherActiveLogin,
+    SuzukiAppVersionOutdated,
     SuzukiAuthError,
     SuzukiConnectError,
     SuzukiNoVehicleError,
@@ -87,6 +88,9 @@ class SuzukiConnectConfigFlow(ConfigFlow, domain=DOMAIN):
         except SuzukiAnotherActiveLogin as err:
             _LOGGER.warning("Suzuki: another active login: %s", err)
             return "another_active_login", []
+        except SuzukiAppVersionOutdated as err:
+            _LOGGER.warning("Suzuki: %s", err)
+            return "app_outdated", []
         except SuzukiAuthError as err:
             _LOGGER.warning("Suzuki auth failed: %s", err)
             return "invalid_auth", []

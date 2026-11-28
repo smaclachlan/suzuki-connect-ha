@@ -13,7 +13,9 @@ BASE_URL = "https://en01cs.sc.eur.connect.suzuki"
 CLIENT_ID = "ADFEF11CFE9F4E17A224CCF3AD652"
 CLIENT_SECRET = "Mofra6j4HkQNf1sZEgCg5eKGPHjRiZJ1"
 
-APP_VERSION = "1.0.53"
+# The server rejects logins below a minimum appVer (error 400007, "A new
+# version of the app is available"). Raised to 1.0.54 for Android in Nov 2026.
+APP_VERSION = "1.0.54"
 USER_AGENT = "okhttp/4.12.0"
 DEFAULT_DEVICE_NAME = "HomeAssistant"
 DEFAULT_LANGUAGE = "EN"
@@ -48,6 +50,7 @@ REQUEST_TIMEOUT = 30.0
 
 # Known application error codes
 ERR_ANOTHER_ACTIVE_LOGIN = 400008
+ERR_APP_VERSION_OUTDATED = 400007
 
 # Charging status values seen in charge_st (to be expanded as observed)
 CHARGE_ST_NOT_CHARGING = 0

@@ -40,11 +40,20 @@ Form-urlencoded (`@FieldMap`). Fields the app sends:
 | `device_model` | `Build.MODEL` |
 | `os_version` | `Build.VERSION.RELEASE` |
 | `device_token` | FCM push token (may be empty) |
-| `appVer` | `1.0.53` |
+| `appVer` | `1.0.54` (server enforces a minimum, see below) |
 | `preferred_language` | e.g. `EN` |
 
 Returns `SignInResponse` containing a JWT (stored as `key_jwt_token`) and a
 `refresh_token`.
+
+### Minimum app version *(confirmed)*
+The server rejects a login whose `appVer` is below its current minimum with
+HTTP 401 and error `400007` (`field: app_version`, "A new version of the app is
+available…"). It checks this **before** credentials, so the minimum can be found
+with a dummy account: a version that passes gets `400012` ("Email or Password is
+incorrect") instead. The minimum is per `device_type`. In Nov 2026 it was
+`1.0.54` for Android and `1.0.45` for iOS. The `client_id`/`client_secret` did
+not change in that update.
 
 ### Token refresh — `POST /api/sconnectapp/login/token`
 Same endpoint, `grant_type=refresh_token`, plus `access_token`, `refresh_token`,

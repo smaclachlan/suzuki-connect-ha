@@ -25,6 +25,23 @@ class SuzukiAnotherActiveLogin(SuzukiAuthError):
         )
 
 
+class SuzukiAppVersionOutdated(SuzukiConnectError):
+    """Server refused the login because our ``appVer`` is below its minimum
+    (error 400007), after a Suzuki app update.
+
+    Deliberately not a SuzukiAuthError: the credentials are fine, so this must
+    not trigger a reauth flow or a forced re-login. Fixed by raising
+    ``const.APP_VERSION`` in a new release of this library.
+    """
+
+    def __init__(self, app_version: str):
+        self.app_version = app_version
+        super().__init__(
+            f"Suzuki's server no longer accepts app version {app_version} after a "
+            "Suzuki app update; update the Suzuki Connect integration."
+        )
+
+
 class SuzukiConnectionError(SuzukiConnectError):
     """Could not reach the API (network error or timeout)."""
 

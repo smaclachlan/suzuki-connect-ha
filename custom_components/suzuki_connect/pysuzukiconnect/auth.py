@@ -32,6 +32,7 @@ import aiohttp
 from . import const
 from .exceptions import (
     SuzukiAnotherActiveLogin,
+    SuzukiAppVersionOutdated,
     SuzukiApiError,
     SuzukiAuthError,
     SuzukiConnectionError,
@@ -353,6 +354,9 @@ class SuzukiAuth:
             if code == const.ERR_ANOTHER_ACTIVE_LOGIN:
                 # Suzuki sends this one over HTTP 505, so check it before status.
                 raise SuzukiAnotherActiveLogin(err.get("title"))
+            if code == const.ERR_APP_VERSION_OUTDATED:
+                # Arrives as HTTP 401, so must win over the auth-error path.
+                raise SuzukiAppVersionOutdated(const.APP_VERSION)
             message = err.get("message") or f"login failed (code {code})"
             if status >= 500:
                 # A server-side error body (e.g. maintenance) is not a credential

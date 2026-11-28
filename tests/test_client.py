@@ -10,6 +10,7 @@ from fake_session import PASSWORD, FakeBackend, envelope, error_envelope, make_b
 from pysuzukiconnect import (
     SuzukiAnotherActiveLogin,
     SuzukiApiError,
+    SuzukiAppVersionOutdated,
     SuzukiAuthError,
     SuzukiConnectClient,
     SuzukiConnectionError,
@@ -480,3 +481,34 @@ async def test_model_reprs_hide_vin_and_location(backend, clock):
     vehicle, status = await client.async_get_primary_ev_status()
     assert vehicle.vin and vehicle.vin not in repr(vehicle)
     assert status.location and "51.5" not in repr(status)
+
+
+# -- outdated app version (error 400007) -------------------------------------
+
+def _outdated(call):
+    return 401, error_envelope(
+        const.ERR_APP_VERSION_OUTDATED,
+        "A new version of the app is available.To continue using this app, "
+        "please download the latest version.", "Update Available")
+
+
+async def test_outdated_app_version_is_not_an_auth_error(backend, clock):
+    # Seen live after a Suzuki app update: HTTP 401 + 400007. Credentials are
+    # fine, so it must not look like SuzukiAuthError (that starts a reauth).
+    backend.session.route("POST", const.EP_LOGIN, _outdated)
+    with pytest.raises(SuzukiAppVersionOutdated) as exc:
+        await _client(backend).async_get_vehicles()
+    assert not isinstance(exc.value, SuzukiAuthError)
+    assert const.APP_VERSION in str(exc.value)
+
+
+async def test_outdated_app_version_on_refresh_does_not_force_login(backend, clock):
+    client = _client(backend)
+    await client.async_get_vehicles()
+    backend.expire_access()
+    backend.session.route("POST", const.EP_LOGIN, _outdated)
+    with pytest.raises(SuzukiAppVersionOutdated):
+        await client.async_get_vehicles()
+    # No forced login (which would evict the phone) beyond the initial one.
+    assert client.auth.forced_logins == 1
+    assert client.auth.refresh_token is not None
