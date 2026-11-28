@@ -19,6 +19,7 @@ from .client import SuzukiConnectClient
 from .exceptions import (
     SuzukiAnotherActiveLogin,
     SuzukiApiError,
+    SuzukiAppVersionOutdated,
     SuzukiAuthError,
     SuzukiConnectError,
     SuzukiConnectionError,

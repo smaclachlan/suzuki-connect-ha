@@ -28,6 +28,7 @@
     "error": {
       "invalid_auth": "Invalid email or password.",
       "another_active_login": "Another device is logged in and the session could not be taken over. Try again in a few minutes.",
+      "app_outdated": "Suzuki's server no longer accepts this integration's app version (the Suzuki app was updated). Update the Suzuki Connect integration.",
       "cannot_connect": "Could not reach Suzuki Connect.",
       "no_vehicle": "No vehicle found on this account.",
       "no_vehicle_selected": "Select at least one vehicle.",
