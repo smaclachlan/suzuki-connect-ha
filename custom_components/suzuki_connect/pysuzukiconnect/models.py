@@ -22,9 +22,14 @@ def _num(value: Any) -> Optional[float]:
     if value is None or value == "" or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return float(value)
-    match = _LEADING_NUMBER.match(str(value).replace(",", "").strip())
-    return float(match.group()) if match else None
+        number = float(value)
+    else:
+        match = _LEADING_NUMBER.match(str(value).replace(",", "").strip())
+        if match is None:
+            return None
+        number = float(match.group())
+    # -999 is Suzuki's "not available" (EV fields on a petrol car).
+    return None if number == -999 else number
 
 
 def _int(value: Any) -> Optional[int]:
@@ -144,6 +149,7 @@ class VehicleStatus:
     """Live EV/body state from the dashboard's user_data block."""
 
     state_of_charge: Optional[int] = None      # %
+    fuel_level: Optional[float] = None         # %; mirrors the SoC on an EV
     range: Optional[float] = None
     range_unit: Optional[str] = None
     is_charging: Optional[bool] = None
@@ -206,6 +212,7 @@ class VehicleStatus:
 
         return cls(
             state_of_charge=_int(ud.get("currentChargeLevel")),
+            fuel_level=_num(ud.get("fuel")),
             range=_num(ud.get("driving_range")),
             range_unit=ud.get("driving_range_unit"),
             charge_status_raw=_int(ud.get("charge_st")),

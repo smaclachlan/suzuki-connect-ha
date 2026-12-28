@@ -17,7 +17,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import SuzukiConfigEntry
 from .const import CONF_ENABLE_EXTENDED
 from .coordinator import ExtendedData
-from .entity import SuzukiConnectEntity
+from .entity import SuzukiConnectEntity, only_supported
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -210,6 +210,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    async_add_entities = only_supported(coordinator, async_add_entities)
     entities: list[BinarySensorEntity] = [
         SuzukiConnectBinarySensor(coordinator, cid, d)
         for cid in coordinator.vehicles

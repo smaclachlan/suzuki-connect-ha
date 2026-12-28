@@ -13,6 +13,7 @@ from homeassistant.helpers.typing import ConfigType
 from .cards import async_register_cards
 from .const import CONF_CONTRACT_ID, CONF_CONTRACT_IDS, DOMAIN, STORAGE_VERSION
 from .coordinator import SuzukiConnectCoordinator, storage_key
+from .entity import tidy_registry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,6 +41,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SuzukiConfigEntry) -> bo
     coordinator = SuzukiConnectCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    tidy_registry(hass, entry, coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True

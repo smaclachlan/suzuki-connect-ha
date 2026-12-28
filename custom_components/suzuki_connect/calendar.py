@@ -15,7 +15,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SuzukiConfigEntry
 from .const import CONF_ENABLE_EXTENDED
-from .entity import SuzukiConnectEntity
+from .entity import SuzukiConnectEntity, only_supported
 from .pysuzukiconnect.models import ChargeSession, Trip
 
 # Calendar events need an end after their start; trips and charging sessions
@@ -31,6 +31,7 @@ async def async_setup_entry(
     if not entry.options.get(CONF_ENABLE_EXTENDED):
         return
     coordinator = entry.runtime_data
+    async_add_entities = only_supported(coordinator, async_add_entities)
     async_add_entities(
         entity
         for cid in coordinator.vehicles
