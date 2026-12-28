@@ -193,7 +193,14 @@ class SuzukiAuth:
                     self.last_refresh_error = str(err)[:200]
                     self.refresh_token = None
             self._check_forced_login_allowed()
-            await self.async_login(override=True)
+            try:
+                await self.async_login(override=True)
+            except SuzukiAuthError as err:
+                # The server may refuse override=1 outright (#24); a plain
+                # login works when no other device is signed in.
+                if "override value" not in str(err).lower():
+                    raise
+                await self.async_login(override=False)
             self.forced_logins += 1
             self._last_forced_login = time.monotonic()
             return self.access_token  # type: ignore[return-value]

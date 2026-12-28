@@ -207,6 +207,9 @@ class SuzukiConnectCoordinator(DataUpdateCoordinator[SuzukiData]):
         """Restore the saved refresh token so a restart refreshes rather than
         doing a forced login (which would log the owner's phone out)."""
         stored = await self._store.async_load() or {}
+        # Prefer the session the config flow just opened (#24).
+        handover = self.hass.data.get(f"{DOMAIN}_handover", {})
+        stored = handover.pop(self.config_entry.data["email"], None) or stored
         self.client.auth.restore_tokens(
             stored.get("refresh_token"), stored.get("access_token")
         )

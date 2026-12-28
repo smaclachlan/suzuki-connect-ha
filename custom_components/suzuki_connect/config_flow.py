@@ -102,6 +102,12 @@ class SuzukiConnectConfigFlow(ConfigFlow, domain=DOMAIN):
         except Exception:  # noqa: BLE001
             _LOGGER.exception("Suzuki: unexpected error during setup")
             return "unknown", []
+        # Hand this session to the entry (#24): a second login would be
+        # refused because this one is still active.
+        self.hass.data.setdefault(f"{DOMAIN}_handover", {})[data[CONF_EMAIL]] = {
+            "refresh_token": client.auth.refresh_token,
+            "access_token": client.auth.last_access_token,
+        }
         return None, vehicles
 
     async def async_step_user(
