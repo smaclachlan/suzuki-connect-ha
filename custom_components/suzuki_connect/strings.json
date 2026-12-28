@@ -55,6 +55,8 @@
   "entity": {
     "sensor": {
       "state_of_charge": { "name": "Battery level" },
+      "fuel_level": { "name": "Fuel level" },
+      "fuel_range": { "name": "Fuel range" },
       "range": { "name": "Battery range" },
       "trip_meter": { "name": "Drive counter (raw)" },
       "remaining_charge_time": { "name": "Charging time remaining" },

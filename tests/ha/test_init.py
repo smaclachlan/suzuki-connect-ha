@@ -51,13 +51,13 @@ def _entry(minor_version: int = 2, **data) -> MockConfigEntry:
 
 
 def _second_vehicle(backend) -> None:
-    """Add a second (petrol) vehicle to the account with its own dashboard."""
+    """Add a second vehicle to the account with its own dashboard."""
     payload = load_fixture("vehicles.json")
     vdata = payload["result"]["data"]["VEHICLE_DATA"]
     first = vdata["SECONDARY_VEHICLE_LIST"][0]
     vdata["PRIMARY_VEHICLE_LIST"] = [
         {**first, "CONTRACT_ID": 111111, "VIN": "TSMTEST0000001111",
-         "BrandCode": "SWIFT", "FUEL_TYPE": "PETROL"},
+         "BrandCode": "SWIFT", "FUEL_TYPE": "EV"},
     ]
     dashboards = {999999: load_fixture("dashboard.json"),
                   111111: load_fixture("dashboard_charging.json")}

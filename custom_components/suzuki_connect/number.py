@@ -19,7 +19,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SuzukiConfigEntry
 from .coordinator import VehicleSettings
-from .entity import SuzukiConnectEntity
+from .entity import SuzukiConnectEntity, only_supported
 
 DEFAULT_CHARGE_TARGET = 80.0
 
@@ -66,6 +66,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    async_add_entities = only_supported(coordinator, async_add_entities)
     async_add_entities(
         SuzukiSettingNumber(coordinator, cid, d)
         for cid in coordinator.vehicles

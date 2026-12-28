@@ -26,7 +26,7 @@ from homeassistant.util import dt as dt_util
 from . import SuzukiConfigEntry
 from .const import CONF_ENABLE_EXTENDED, CONF_ENABLE_HEALTH
 from .coordinator import ExtendedData
-from .entity import SuzukiConnectEntity
+from .entity import SuzukiConnectEntity, only_supported
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -86,6 +86,23 @@ SENSORS: tuple[SuzukiSensorDescription, ...] = (
     SuzukiSensorDescription(
         key="range",
         translation_key="range",
+        device_class=SensorDeviceClass.DISTANCE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda s, e: s.range,
+        unit_fn=_range_unit,
+    ),
+    # Petrol/hybrid cars only (see FUEL_ONLY in entity.py).
+    SuzukiSensorDescription(
+        key="fuel_level",
+        translation_key="fuel_level",
+        icon="mdi:fuel",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        value_fn=lambda s, e: s.fuel_level,
+    ),
+    SuzukiSensorDescription(
+        key="fuel_range",
+        translation_key="fuel_range",
         device_class=SensorDeviceClass.DISTANCE,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda s, e: s.range,
@@ -256,6 +273,17 @@ def _month_unit(ext: ExtendedData) -> str | None:
     return next((t.distance_unit for t in trips if t.distance_unit), None)
 
 
+def _month_fuel(trips: list) -> float | None:
+    """Litres used, from each trip's own consumption (fuel cars only)."""
+    used = [
+        t.distance * t.average_consumption / 100
+        for t in trips
+        if t.distance is not None and t.average_consumption is not None
+        and (t.average_consumption_unit or "").lower() == "l/100km"
+    ]
+    return round(sum(used), 2) if used else None
+
+
 def _month_attrs(ext: ExtendedData, entity) -> dict[str, Any] | None:
     trips = _month_trips(ext)
     if trips is None:
@@ -263,6 +291,7 @@ def _month_attrs(ext: ExtendedData, entity) -> dict[str, Any] | None:
     report = ext.driving
     return {
         "trips": len(trips),
+        "fuel_used": _month_fuel(trips),
         # Account-wide figures from the app's monthly driver report.
         "driving_score": report.driving_score if report else None,
         "harsh_acceleration_count": report.harsh_acceleration_count if report else None,
@@ -352,6 +381,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    async_add_entities = only_supported(coordinator, async_add_entities)
     entities: list[SensorEntity] = []
     for cid in coordinator.vehicles:
         entities.extend(SuzukiConnectSensor(coordinator, cid, d) for d in SENSORS)
